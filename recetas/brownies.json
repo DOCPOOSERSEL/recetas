@@ -1,0 +1,39 @@
+{
+    "id": "brownies",
+    "titulo": "Brownies",
+    "Cancion": "Turnaround",
+    "pista": "¿Que llevaba puesto la dama de mis sueños cuando me di cuenta que eras tu?",
+    "contraseña": "dhqdhwqihdqwoidhqwodhqwoihdowqdhqwiodhid",
+    "carta": [
+        "En el momento que te conocí fue justo cuando yo ya me había rendido con mi vida amorosa, me empecé a decir que la verdad mejor me concentrara solo en mis proyectos  y en mi carrera, que igual me iba a ocupar y no iba a tener tiempo de nada, dejar que me consumiera mi trabajo y si tenia que pasar que pasara pero que igual no iba a tener tiempo",
+        "Gracias por haberte aparecido, a decir verdad en el centro no quería, pero por primera vez en años la soledad me iba a ganar, pero llegaste tu con tu sonrisa tan soleada y tu risa tan contagiosa que por alguna razón me hacia reír desde el  primer día, que aunque no planee nada mis sentimientos por ti empezaron a crecer",
+        "Cada platica de trabajo que no era de trabajo que aprendía mas de ti, cada risa que me regalabas, hizo que creciera en mi una parte que quería desaparecer que quería olvidar, no podría estar mas agradecido por el tiempo q me regalaste hasta ahora",
+        "No creo que con ninguna cantidad de palabras pueda llegar a describir tu llegada a mi vida así que voy a hacer mi mejor intento:",
+        "El momento que llegaste a mi vida fue como las primeras horas donde el sol se asoma sobre el horizonte, que con cada minuto que pasa se asoma mas y pinta el paisaje de colores y calidez, con cada minuto que cambia la briza helada de la noche por su toque cálido.",
+        "Así que gracias por todo, espero que te haya gustado tu sorpresa, tal vez no pueda estar ahí para darte flores en persona, pero este es mi mejor intento, quiero regalarte una flor por cada carta y una estrella por cada receta",
+        "Y que algún día que aunque pueda voltear para arriba y pensar que vivimos bajo el mismo cielo estrellado poder pasar el tiempo a tu lado",
+        "Te quiero mucho que tal vez mucho se quede corto",
+        "- Tu estrella"
+    ],
+    "receta": {
+        "ingredientes": [
+            "180g de Mantequilla sin sal",
+            "150g de Azúcar glass (Altamente Opcional)",
+            "600g de Galletas de Canela",
+            "Media taza de crema para batir",
+            "660g de queso crema",
+            "1/4 de taza de leche tibia",
+            "1 cda de canela y/o vainilla"
+        ],
+        "pasos": [
+            "Machacar, aplastar o triturar las galletas hasta que queden como arena.",
+            "Derretir los 180g de mantequilla y dentro de un tazón revolverla con las galletas trituradas hasta que tengan una textura de arena mojada.",
+            "Agregar a la mezcla la leche y seguir mezclando hasta que quede todo bien integrado.",
+            "En un recipiente aparte mezclar el queso, la crema para batir, el azúcar, canela y vainilla.",
+            "Una vez te quede con una consistencia entre betún y helado parar.",
+            "Ahora solo emplatas, cubriendo el fondo y los bordes de la mezcla de galleta haciendo un tazón de galleta.",
+            "Alternativamente: En papeles/envoltorios para cupcake hacer lo mismo pero por cada uno.",
+            "Terminamos llenando el tazón con la otra mezcla y refrigerando por 3 hr."
+        ]
+    }
+}
