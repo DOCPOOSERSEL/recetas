@@ -369,6 +369,49 @@ body.evento-navidad .evento-solo-navidad {
     }
 }
 
+/* Nevada suave activada a los 20 segundos del trigger del árbol */
+.capa-nieve-navidad {
+    position: absolute;
+    inset: 0;
+    z-index: 1150;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 1.8s ease;
+}
+
+.capa-nieve-navidad.activa {
+    opacity: 1;
+}
+
+.capa-nieve-navidad:not(.activa) .copo-nieve {
+    animation-play-state: paused;
+}
+
+.copo-nieve {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e4f2ff 70%, rgba(255, 255, 255, 0) 100%);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+    will-change: transform;
+    animation-name: caer-nieve;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes caer-nieve {
+    0% {
+        transform: translate3d(0, -10px, 0);
+    }
+    50% {
+        transform: translate3d(var(--deriva-x, 24px), 52vh, 0);
+    }
+    100% {
+        transform: translate3d(calc(var(--deriva-x, 24px) * -0.6), 106vh, 0);
+    }
+}
+
 .personaje-volteo {
     width: 100%;
     height: 100%;
@@ -484,6 +527,7 @@ body.evento-navidad .evento-solo-navidad {
 .personaje-campo.oculto-abrazo {
     opacity: 0;
     pointer-events: none;
+    transition: opacity 0.28s ease, left 0.45s cubic-bezier(0.25, 0.85, 0.35, 1), top 0.45s cubic-bezier(0.25, 0.85, 0.35, 1);
 }
 
 /* Estado de baile navideño en el centro (abrazados dando piruetas con Sia - Snowman) */
@@ -495,7 +539,16 @@ body.evento-navidad .evento-solo-navidad {
 
 .personaje-campo.baile-navidad .personaje-img {
     transform-origin: bottom center;
-    animation: piruetas-navidad 3.4s ease-in-out infinite;
+    animation: aparecer-abrazo-suave 0.35s ease-out, piruetas-navidad 3.4s ease-in-out infinite;
+}
+
+@keyframes aparecer-abrazo-suave {
+    0% {
+        opacity: 0.45;
+    }
+    100% {
+        opacity: 1;
+    }
 }
 
 .personaje-campo.baile-navidad .personaje-sombra {
@@ -537,6 +590,87 @@ body.evento-navidad .evento-solo-navidad {
     68% {
         transform: translateX(-50%) scale(0.76);
         opacity: 0.24;
+    }
+}
+
+/* Paso 2a: Frente a frente usando los PNG de caminar sin animación de pasos */
+.personaje-campo.baile-quieto {
+    cursor: default;
+    transition: left 0.55s cubic-bezier(0.25, 0.85, 0.35, 1), top 0.55s cubic-bezier(0.25, 0.85, 0.35, 1), opacity 0.4s ease;
+}
+
+.personaje-campo.baile-quieto .personaje-img {
+    animation: suavizar-pose-baile 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.personaje-campo.baile-quieto .personaje-sombra {
+    animation: none;
+}
+
+@keyframes suavizar-pose-baile {
+    0% {
+        opacity: 0.35;
+        transform: translateY(2px) scale(0.97);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Paso 2b: Vuelta de J usando MiradaEnfrenteJ2.png */
+.personaje-campo.baile-vuelta {
+    cursor: default;
+    perspective: 600px;
+    transition: left 0.55s cubic-bezier(0.25, 0.85, 0.35, 1), top 0.55s cubic-bezier(0.25, 0.85, 0.35, 1);
+}
+
+.personaje-campo.baile-vuelta .personaje-img {
+    transform-origin: bottom center;
+    animation: aparecer-vuelta-suave 0.22s ease-out, vuelta-baile-j 1.15s linear forwards;
+}
+
+.personaje-campo.baile-vuelta .personaje-sombra {
+    animation: sombra-vuelta-baile-j 1.15s linear forwards;
+}
+
+@keyframes aparecer-vuelta-suave {
+    0% {
+        opacity: 0.7;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+@keyframes vuelta-baile-j {
+    0% {
+        transform: translateY(0) scale(1) rotateY(0deg);
+        animation-timing-function: ease-in;
+    }
+    50% {
+        transform: translateY(-8px) scale(1.03) rotateY(180deg);
+        animation-timing-function: ease-out;
+    }
+    100% {
+        transform: translateY(0) scale(1) rotateY(360deg);
+    }
+}
+
+@keyframes sombra-vuelta-baile-j {
+    0% {
+        transform: translateX(-50%) scale(1);
+        opacity: 0.42;
+        animation-timing-function: ease-in;
+    }
+    50% {
+        transform: translateX(-50%) scale(0.84);
+        opacity: 0.3;
+        animation-timing-function: ease-out;
+    }
+    100% {
+        transform: translateX(-50%) scale(1);
+        opacity: 0.42;
     }
 }
 

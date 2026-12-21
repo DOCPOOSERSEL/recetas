@@ -1254,6 +1254,8 @@ function inicializarMuñecoCampo(config) {
             "cayendo",
             "abrazando",
             "baile-navidad",
+            "baile-quieto",
+            "baile-vuelta",
             "oculto-abrazo"
         );
     }
@@ -1276,6 +1278,15 @@ function inicializarMuñecoCampo(config) {
         } else if (nuevoModo === "baile-navidad") {
             contenedor.classList.add("baile-navidad");
             img.src = sprites.abrazo;
+            estado.dirX = 1;
+            contenedor.style.removeProperty("--opacidad-sombra-aire");
+        } else if (nuevoModo === "baile-quieto") {
+            contenedor.classList.add("baile-quieto");
+            img.src = sprites.caminando;
+            contenedor.style.removeProperty("--opacidad-sombra-aire");
+        } else if (nuevoModo === "baile-vuelta") {
+            contenedor.classList.add("baile-vuelta");
+            img.src = sprites.frente;
             estado.dirX = 1;
             contenedor.style.removeProperty("--opacidad-sombra-aire");
         } else if (nuevoModo === "abrazando") {
@@ -1531,6 +1542,7 @@ function inicializarMuñecoCampo(config) {
     actualizarLoopPersonaje();
 
     return {
+        contenedor,
         estado,
         cambiarModoPersonaje,
         elegirNuevoDestino,
@@ -1633,12 +1645,158 @@ function configurarPersonajeCampo() {
         requestAnimationFrame(verificarEncuentroAbrazo);
 
         const arbolBtn = document.getElementById("arbol-navidad-campo");
+        const RETRASO_NIEVE_MS = 40000;
+        let timerNieveNavidad = null;
+        let coposNieveCreados = false;
+        let timerCoreografiaNavidad = null;
+
+        function limpiarCoreografiaNavidad() {
+            if (timerCoreografiaNavidad !== null) {
+                clearTimeout(timerCoreografiaNavidad);
+                timerCoreografiaNavidad = null;
+            }
+        }
+
+        function calcularSeparacionFrenteAFrente() {
+            const anchoPj = muñecaJ.contenedor.offsetWidth || 150;
+            const anchoPantalla = window.innerWidth || 1000;
+            return Math.min(9.5, Math.max(3.2, ((anchoPj * 0.34) / anchoPantalla) * 100));
+        }
+
+        function entrarPasoAbrazoNavidad(programarPasoNuevo = true) {
+            if (!baileNavidadActivo) return;
+
+            muñecaJ.estado.x = 50;
+            muñecaJ.estado.y = 74;
+            muñecoS.estado.x = 50;
+            muñecoS.estado.y = 74;
+            muñecoS.estado.dirX = -1;
+
+            muñecaJ.cambiarModoPersonaje("baile-navidad");
+            muñecoS.cambiarModoPersonaje("oculto-abrazo");
+
+            muñecaJ.actualizarPosicionDOM();
+            muñecoS.actualizarPosicionDOM();
+
+            if (programarPasoNuevo) {
+                timerCoreografiaNavidad = setTimeout(entrarPasoFrenteAFrenteNavidad, 6800);
+            }
+        }
+
+        function entrarPasoFrenteAFrenteNavidad() {
+            if (!baileNavidadActivo) return;
+
+            const sep = calcularSeparacionFrenteAFrente();
+
+            muñecaJ.estado.x = 50 - sep;
+            muñecaJ.estado.y = 74;
+            muñecaJ.estado.dirX = 1;
+            muñecaJ.cambiarModoPersonaje("baile-quieto");
+            muñecaJ.actualizarPosicionDOM();
+
+            muñecoS.estado.x = 50 + sep;
+            muñecoS.estado.y = 74;
+            muñecoS.estado.dirX = -1;
+            muñecoS.cambiarModoPersonaje("baile-quieto");
+            muñecoS.actualizarPosicionDOM();
+
+            timerCoreografiaNavidad = setTimeout(entrarPasoVueltaJNavidad, 850);
+        }
+
+        function entrarPasoVueltaJNavidad() {
+            if (!baileNavidadActivo) return;
+
+            muñecaJ.cambiarModoPersonaje("baile-vuelta");
+            muñecaJ.actualizarPosicionDOM();
+
+            timerCoreografiaNavidad = setTimeout(entrarPausaPostVueltaNavidad, 1180);
+        }
+
+        function entrarPausaPostVueltaNavidad() {
+            if (!baileNavidadActivo) return;
+
+            muñecaJ.estado.dirX = 1;
+            muñecaJ.cambiarModoPersonaje("baile-quieto");
+            muñecaJ.actualizarPosicionDOM();
+
+            timerCoreografiaNavidad = setTimeout(entrarPasoJuntarseNavidad, 380);
+        }
+
+        function entrarPasoJuntarseNavidad() {
+            if (!baileNavidadActivo) return;
+
+            muñecaJ.estado.x = 50;
+            muñecaJ.estado.y = 74;
+            muñecaJ.actualizarPosicionDOM();
+
+            muñecoS.estado.x = 50;
+            muñecoS.estado.y = 74;
+            muñecoS.actualizarPosicionDOM();
+
+            timerCoreografiaNavidad = setTimeout(() => entrarPasoAbrazoNavidad(true), 480);
+        }
+
+        function poblarCoposNieve() {
+            if (coposNieveCreados) return;
+            const capaNieve = document.getElementById("capa-nieve-navidad");
+            if (!capaNieve) return;
+
+            const rand = crearPRNG(20261224);
+            const frag = document.createDocumentFragment();
+            const cantidad = 55;
+
+            for (let i = 0; i < cantidad; i++) {
+                const copo = document.createElement("span");
+                copo.className = "copo-nieve";
+
+                const tamano = 3 + rand() * 5;
+                const leftPct = rand() * 100;
+                const opacidad = 0.55 + rand() * 0.4;
+                const derivaX = -40 + rand() * 80;
+                const duracion = 5.5 + rand() * 6;
+                const delay = -rand() * 11;
+
+                copo.style.width = `${tamano.toFixed(1)}px`;
+                copo.style.height = `${tamano.toFixed(1)}px`;
+                copo.style.left = `${leftPct.toFixed(2)}%`;
+                copo.style.opacity = opacidad.toFixed(2);
+                copo.style.setProperty("--deriva-x", `${derivaX.toFixed(1)}px`);
+                copo.style.animationDuration = `${duracion.toFixed(2)}s`;
+                copo.style.animationDelay = `${delay.toFixed(2)}s`;
+
+                frag.appendChild(copo);
+            }
+
+            capaNieve.replaceChildren(frag);
+            coposNieveCreados = true;
+        }
+
+        function activarNieveNavidad() {
+            poblarCoposNieve();
+            const capaNieve = document.getElementById("capa-nieve-navidad");
+            if (capaNieve) {
+                capaNieve.classList.add("activa");
+            }
+        }
+
+        function desactivarNieveNavidad() {
+            if (timerNieveNavidad !== null) {
+                clearTimeout(timerNieveNavidad);
+                timerNieveNavidad = null;
+            }
+            const capaNieve = document.getElementById("capa-nieve-navidad");
+            if (capaNieve) {
+                capaNieve.classList.remove("activa");
+            }
+        }
 
         function iniciarBaileNavidad() {
             if (baileNavidadActivo) return;
             baileNavidadActivo = true;
             abrazoActivo = false;
 
+            limpiarCoreografiaNavidad();
+            desactivarNieveNavidad();
             detenerAudioAmbiente();
             audioNavidad.currentTime = 0;
             const promesa = audioNavidad.play();
@@ -1648,19 +1806,19 @@ function configurarPersonajeCampo() {
                 });
             }
 
+            timerNieveNavidad = setTimeout(() => {
+                timerNieveNavidad = null;
+                if (baileNavidadActivo) {
+                    activarNieveNavidad();
+                    limpiarCoreografiaNavidad();
+                    entrarPasoFrenteAFrenteNavidad();
+                }
+            }, RETRASO_NIEVE_MS);
+
             muñecaJ.estado.modoToggleClick = false;
             muñecoS.estado.modoToggleClick = false;
 
-            muñecaJ.estado.x = 50;
-            muñecaJ.estado.y = 74;
-            muñecoS.estado.x = 50;
-            muñecoS.estado.y = 74;
-
-            muñecaJ.cambiarModoPersonaje("baile-navidad");
-            muñecoS.cambiarModoPersonaje("oculto-abrazo");
-
-            muñecaJ.actualizarPosicionDOM();
-            muñecoS.actualizarPosicionDOM();
+            entrarPasoAbrazoNavidad(false);
 
             if (arbolBtn) {
                 arbolBtn.classList.add("bailando");
@@ -1672,6 +1830,8 @@ function configurarPersonajeCampo() {
             if (!baileNavidadActivo) return;
             baileNavidadActivo = false;
 
+            limpiarCoreografiaNavidad();
+            desactivarNieveNavidad();
             audioNavidad.pause();
             audioNavidad.currentTime = 0;
 
@@ -1751,7 +1911,7 @@ audioNavidad.loop = false;
 audioNavidad.preload = "none";
 
 let baileNavidadActivo = false;
-let controlarBaileNavidad = { iniciar: () => {}, detener: () => {} };
+let controlarBaileNavidad = { iniciar: () => { }, detener: () => { } };
 
 audioNavidad.addEventListener("ended", () => {
     controlarBaileNavidad.detener();
@@ -1765,7 +1925,7 @@ const audiosAmbiente = {
 let escenaActual = window.location.hash === "#campo" ? "campo" : "noche";
 let contenidoModalAbierto = false;
 let desbloqueoAutoplayActivo = false;
-let sincronizarLoopPersonaje = () => {};
+let sincronizarLoopPersonaje = () => { };
 
 function crearAudioAmbiente(nombreArchivo) {
     const audio = new Audio(`canciones/${encodeURIComponent(nombreArchivo)}`);
@@ -1858,7 +2018,7 @@ document.addEventListener("visibilitychange", () => {
         if (document.hidden) {
             audioNavidad.pause();
         } else if (escenaActual === "campo" && !contenidoModalAbierto) {
-            audioNavidad.play().catch(() => {});
+            audioNavidad.play().catch(() => { });
         }
         return;
     }
@@ -2520,7 +2680,7 @@ function configurarModal() {
                 if (errorEl) {
                     const msg =
                         MENSAJES_ERROR_TIERNOS[
-                            Math.floor(Math.random() * MENSAJES_ERROR_TIERNOS.length)
+                        Math.floor(Math.random() * MENSAJES_ERROR_TIERNOS.length)
                         ];
                     errorEl.textContent = msg;
                     errorEl.hidden = false;
