@@ -52,6 +52,76 @@ function actualizarEscalaPantallas() {
 window.addEventListener("resize", actualizarEscalaPantallas);
 
 // --------------------------------------------------------------------------
+// 0.1: Detección de fechas para eventos especiales
+// --------------------------------------------------------------------------
+const EVENTOS_ESPECIALES = [
+    {
+        id: "navidad",
+        nombre: "Navidad",
+        // Activo del 21 al 25 de diciembre
+        coincide: (mes, dia) => mes === 12 && dia >= 21 && dia <= 25
+    }
+];
+
+const PALETAS_CAMPO_EVENTO = {
+    navidad: {
+        "grad-colina-lejana": ["#eef5fc", "#cbdcf0"],
+        "grad-colina-media": ["#f7fbff", "#d7e6f5"],
+        "grad-pradera": ["#f2f7fd", "#e3eef8", "#c6daec"],
+        "grad-pasto-frente": ["#e6f0fa", "#aec6de"],
+        pastoFondo: ["#ffffff", "#d2e2f2", "#bdd3e8"]
+    }
+};
+
+function obtenerFechaActualParaEventos() {
+    // Opcional para probar otras fechas en la URL: ?fecha=2026-12-24
+    const params = new URLSearchParams(window.location.search);
+    const fechaParam = params.get("fecha");
+    if (fechaParam && /^\d{4}-\d{2}-\d{2}$/.test(fechaParam)) {
+        const [anio, mes, dia] = fechaParam.split("-").map(Number);
+        const f = new Date(anio, mes - 1, dia);
+        if (!Number.isNaN(f.getTime())) return f;
+    }
+    return new Date();
+}
+
+function detectarEventoEspecial(fecha = obtenerFechaActualParaEventos()) {
+    const mes = fecha.getMonth() + 1;
+    const dia = fecha.getDate();
+    return EVENTOS_ESPECIALES.find(ev => ev.coincide(mes, dia)) || null;
+}
+
+function actualizarStopsGradiente(idGradiente, colores) {
+    const grad = document.getElementById(idGradiente);
+    if (!grad) return;
+    const stops = grad.querySelectorAll("stop");
+    colores.forEach((color, idx) => {
+        if (stops[idx]) {
+            stops[idx].setAttribute("stop-color", color);
+        }
+    });
+}
+
+function aplicarTemaEventoEspecial(evento) {
+    if (!evento) return;
+    document.body.classList.add(`evento-${evento.id}`);
+
+    const elementosEvento = document.querySelectorAll(`.evento-solo-${evento.id}`);
+    for (const el of elementosEvento) {
+        el.removeAttribute("hidden");
+    }
+
+    const paleta = PALETAS_CAMPO_EVENTO[evento.id];
+    if (!paleta) return;
+
+    for (const [idGrad, colores] of Object.entries(paleta)) {
+        if (idGrad.startsWith("grad-")) {
+            actualizarStopsGradiente(idGrad, colores);
+        }
+    }
+}
+
+// --------------------------------------------------------------------------
 // 1. Estrellas decorativas de fondo (Escena 1: Noche)
 // --------------------------------------------------------------------------
 function renderizarEstrellasFondo(cantidad = 320) {
@@ -430,13 +500,19 @@ function renderizarFloresMontanasNoche() {
 // --------------------------------------------------------------------------
 // 3. Escena 2 (Campo de día: pasto de fondo + flores decorativas + pasto de frente)
 // --------------------------------------------------------------------------
-function renderizarPaisajeCampo() {
-    // 3.1a: Briznas de pasto de fondo (verdes soleados distribuidos por toda la pradera ancha)
+function renderizarPaisajeCampo(eventoEspecial = null) {
+    const paletaEvento = eventoEspecial ? PALETAS_CAMPO_EVENTO[eventoEspecial.id] : null;
+
+    // 3.1a: Briznas de pasto de fondo (verdes soleados o nevadas en Navidad)
     const capaPastoFondo = document.getElementById("capa-pasto-fondo");
     if (capaPastoFondo) {
         const randPasto = crearPRNG(445566);
         const fragPastoFondo = document.createDocumentFragment();
-        const coloresPasto = ["#2e7037", "#3d8746", "#27612f"];
+        const coloresPasto = (paletaEvento && paletaEvento.pastoFondo) || [
+            "#2e7037",
+            "#3d8746",
+            "#27612f"
+        ];
 
         for (let i = 0; i < 360; i++) {
             const x = -850 + randPasto() * 2700;
@@ -615,6 +691,16 @@ function renderizarFloresDecorativasCampo(cantidadPradera = 230) {
     }
 
     capaFloresFondo.replaceChildren(frag);
+}
+
+// --------------------------------------------------------------------------
+// Profundidad unificada por altura (Y) en el campo:
+// Quien tenga menor Y (más arriba / lejos) queda atrás;
+// quien tenga mayor Y (más abajo / cerca) queda adelante.
+// Se comparte entre flores-receta (pos.y / 10) y los dos personajes (estado.y).
+// --------------------------------------------------------------------------
+function calcularZIndexCampo(yPct) {
+    return 100 + Math.round(yPct * 10);
 }
 
 // --------------------------------------------------------------------------
@@ -1167,6 +1253,7 @@ function inicializarMuñecoCampo(config) {
             "cargada",
             "cayendo",
             "abrazando",
+            "baile-navidad",
             "oculto-abrazo"
         );
     }
@@ -1186,6 +1273,11 @@ function inicializarMuñecoCampo(config) {
             contenedor.classList.add("cayendo");
             img.src = sprites.frente;
             estado.dirX = 1;
+        } else if (nuevoModo === "baile-navidad") {
+            contenedor.classList.add("baile-navidad");
+            img.src = sprites.abrazo;
+            estado.dirX = 1;
+            contenedor.style.removeProperty("--opacidad-sombra-aire");
         } else if (nuevoModo === "abrazando") {
             contenedor.classList.add("abrazando");
             img.src = sprites.abrazo;
@@ -1227,11 +1319,11 @@ function inicializarMuñecoCampo(config) {
         contenedor.style.top = `${estado.y.toFixed(2)}%`;
         contenedor.style.setProperty("--dir-x", String(estado.dirX));
 
-        // Perspectiva por altura (Y): el que esté más arriba (menor Y) tiene menor z-index y queda atrás
+        // Perspectiva por altura (Y): reutiliza la misma regla compartida con las flores
         if (estado.modo === "cargada") {
             contenedor.style.zIndex = "1200";
         } else {
-            contenedor.style.zIndex = String(100 + Math.round(estado.y * 10));
+            contenedor.style.zIndex = String(calcularZIndexCampo(estado.y));
         }
 
         // Si está arriba del pasto (en el cielo/montañas), ocultamos la sombra del suelo
@@ -1289,6 +1381,7 @@ function inicializarMuñecoCampo(config) {
 
     contenedor.addEventListener("pointerdown", e => {
         if (e.button !== undefined && e.button !== 0) return;
+        if (estado.modo === "baile-navidad" || baileNavidadActivo) return;
         e.preventDefault();
         e.stopPropagation();
 
@@ -1360,7 +1453,7 @@ function inicializarMuñecoCampo(config) {
         const dt = Math.min(0.1, (ahora - estado.ultimoTiempo) / 1000);
         estado.ultimoTiempo = ahora;
 
-        if (estado.modo === "cargada") {
+        if (estado.modo === "cargada" || estado.modo === "baile-navidad" || baileNavidadActivo) {
             rafId = requestAnimationFrame(loop);
             return;
         }
@@ -1499,7 +1592,8 @@ function configurarPersonajeCampo() {
                 !document.hidden &&
                 escenaActual === "campo" &&
                 puedeAbrazar &&
-                !abrazoActivo
+                !abrazoActivo &&
+                !baileNavidadActivo
             ) {
                 const modJ = muñecaJ.estado.modo;
                 const modS = muñecoS.estado.modo;
@@ -1537,6 +1631,95 @@ function configurarPersonajeCampo() {
         }
 
         requestAnimationFrame(verificarEncuentroAbrazo);
+
+        const arbolBtn = document.getElementById("arbol-navidad-campo");
+
+        function iniciarBaileNavidad() {
+            if (baileNavidadActivo) return;
+            baileNavidadActivo = true;
+            abrazoActivo = false;
+
+            detenerAudioAmbiente();
+            audioNavidad.currentTime = 0;
+            const promesa = audioNavidad.play();
+            if (promesa && typeof promesa.catch === "function") {
+                promesa.catch(err => {
+                    console.warn("No se pudo reproducir la música navideña:", err);
+                });
+            }
+
+            muñecaJ.estado.modoToggleClick = false;
+            muñecoS.estado.modoToggleClick = false;
+
+            muñecaJ.estado.x = 50;
+            muñecaJ.estado.y = 74;
+            muñecoS.estado.x = 50;
+            muñecoS.estado.y = 74;
+
+            muñecaJ.cambiarModoPersonaje("baile-navidad");
+            muñecoS.cambiarModoPersonaje("oculto-abrazo");
+
+            muñecaJ.actualizarPosicionDOM();
+            muñecoS.actualizarPosicionDOM();
+
+            if (arbolBtn) {
+                arbolBtn.classList.add("bailando");
+                arbolBtn.setAttribute("aria-pressed", "true");
+            }
+        }
+
+        function detenerBaileNavidad({ reanudarAmbiente = true } = {}) {
+            if (!baileNavidadActivo) return;
+            baileNavidadActivo = false;
+
+            audioNavidad.pause();
+            audioNavidad.currentTime = 0;
+
+            if (arbolBtn) {
+                arbolBtn.classList.remove("bailando");
+                arbolBtn.setAttribute("aria-pressed", "false");
+            }
+
+            muñecaJ.estado.x = 46.5;
+            muñecaJ.estado.y = 74;
+            muñecaJ.elegirNuevoDestino();
+            muñecaJ.cambiarModoPersonaje("caminando");
+            muñecaJ.actualizarPosicionDOM();
+
+            muñecoS.estado.x = 53.5;
+            muñecoS.estado.y = 74;
+            muñecoS.elegirNuevoDestino();
+            muñecoS.cambiarModoPersonaje("caminando");
+            muñecoS.actualizarPosicionDOM();
+
+            if (reanudarAmbiente) {
+                sincronizarAudioAmbiente();
+            }
+        }
+
+        controlarBaileNavidad = {
+            iniciar: iniciarBaileNavidad,
+            detener: detenerBaileNavidad
+        };
+
+        if (arbolBtn) {
+            const alternarBaile = e => {
+                e.stopPropagation();
+                if (baileNavidadActivo) {
+                    detenerBaileNavidad();
+                } else {
+                    iniciarBaileNavidad();
+                }
+            };
+
+            arbolBtn.addEventListener("click", alternarBaile);
+            arbolBtn.addEventListener("keydown", e => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    alternarBaile(e);
+                }
+            });
+        }
     }
 
     const sincronizarTodos = () => {
@@ -1560,6 +1743,19 @@ const ARCHIVOS_AMBIENTE = {
     noche: "Ambient Sounds - European forest - A night in Hirschfelden.mp3",
     campo: "Meadows Ambience Sound Effect - Relaxing Ambient Nature Countryside.mp3"
 };
+
+const ARCHIVO_MUSICA_NAVIDAD = "Sia - Snowman [Official Video].mp3";
+const audioNavidad = new Audio(`canciones/${encodeURIComponent(ARCHIVO_MUSICA_NAVIDAD)}`);
+audioNavidad.volume = 0.85;
+audioNavidad.loop = false;
+audioNavidad.preload = "none";
+
+let baileNavidadActivo = false;
+let controlarBaileNavidad = { iniciar: () => {}, detener: () => {} };
+
+audioNavidad.addEventListener("ended", () => {
+    controlarBaileNavidad.detener();
+});
 
 const audiosAmbiente = {
     noche: crearAudioAmbiente(ARCHIVOS_AMBIENTE.noche),
@@ -1595,7 +1791,9 @@ function activarDesbloqueoAutoplay() {
         if (
             e.target &&
             typeof e.target.closest === "function" &&
-            (e.target.closest("#nav-ir-campo") || e.target.closest("#nav-ir-noche"))
+            (e.target.closest("#nav-ir-campo") ||
+                e.target.closest("#nav-ir-noche") ||
+                e.target.closest("#arbol-navidad-campo"))
         ) {
             desbloqueoAutoplayActivo = false;
             window.removeEventListener("click", intentarReanudar, true);
@@ -1620,7 +1818,7 @@ function activarDesbloqueoAutoplay() {
 }
 
 function sincronizarAudioAmbiente() {
-    if (contenidoModalAbierto) {
+    if (contenidoModalAbierto || baileNavidadActivo) {
         detenerAudioAmbiente();
         return;
     }
@@ -1654,8 +1852,16 @@ function sincronizarAudioAmbiente() {
     }
 }
 
-// Optimización #6: pausar el audio ambiental al cambiar de pestaña o bloquear el celular
+// Optimización #6: pausar el audio ambiental y música navideña al cambiar de pestaña o bloquear el celular
 document.addEventListener("visibilitychange", () => {
+    if (baileNavidadActivo) {
+        if (document.hidden) {
+            audioNavidad.pause();
+        } else if (escenaActual === "campo" && !contenidoModalAbierto) {
+            audioNavidad.play().catch(() => {});
+        }
+        return;
+    }
     sincronizarAudioAmbiente();
 });
 
@@ -1701,6 +1907,7 @@ function configurarCambioEscena() {
     function transicionarANoche() {
         if (enTransicion || leerHash() === "noche") return;
         enTransicion = true;
+        controlarBaileNavidad.detener({ reanudarAmbiente: false });
         // Cambiamos el ambiente dentro del evento de click para compatibilidad con móviles/Safari
         escenaActual = "noche";
         sincronizarAudioAmbiente();
@@ -1740,7 +1947,11 @@ function configurarCambioEscena() {
             contenidoModalAbierto = false;
             overlay.hidden = true;
         }
-        aplicarEscena(leerHash());
+        const destino = leerHash();
+        if (destino !== "campo" && baileNavidadActivo) {
+            controlarBaileNavidad.detener({ reanudarAmbiente: false });
+        }
+        aplicarEscena(destino);
     });
 
     aplicarEscena(leerHash());
@@ -2113,8 +2324,9 @@ function renderizarContenidoDesbloqueado(receta, modo) {
     const vistaReceta = document.getElementById("modal-vista-receta");
     const vistaCarta = document.getElementById("modal-vista-carta");
 
-    // Al desbloquear la receta o la carta con éxito, detenemos el sonido ambiental
+    // Al desbloquear la receta o la carta con éxito, detenemos el sonido ambiental y el baile navideño
     contenidoModalAbierto = true;
+    controlarBaileNavidad.detener({ reanudarAmbiente: false });
     detenerAudioAmbiente();
 
     if (vistaLock) vistaLock.hidden = true;
@@ -2347,9 +2559,13 @@ async function cargarRecetas() {
 
 async function iniciarApp() {
     actualizarEscalaPantallas();
+
+    const eventoEspecial = detectarEventoEspecial();
+    aplicarTemaEventoEspecial(eventoEspecial);
+
     renderizarEstrellasFondo();
     renderizarFloresMontanasNoche();
-    renderizarPaisajeCampo();
+    renderizarPaisajeCampo(eventoEspecial);
     configurarPersonajeCampo();
     configurarCambioEscena();
     configurarModal();
@@ -2372,7 +2588,8 @@ async function iniciarApp() {
         capaEstrellasReceta.replaceChildren(fragEstrellas);
     }
 
-    // 2) Renderizar 1 flor por cada JSON en el Campo (ordenadas por 'y' para perspectiva)
+    // 2) Renderizar 1 flor por cada JSON en el Campo (cada una con z-index por su altura Y
+    //    usando la misma regla que los personajes, para que se intercalen adelante/atrás)
     if (capaFloresReceta) {
         const posicionesFlores = [];
         const listaFlores = [];
@@ -2383,14 +2600,20 @@ async function iniciarApp() {
             listaFlores.push({ receta, pos });
         }
 
-        // Las de más abajo (mayor 'y') se dibujan al final (encima y más grandes)
+        // Las de más abajo (mayor 'y') se ordenan al final y reciben mayor z-index
         listaFlores.sort((a, b) => a.pos.y - b.pos.y);
 
         const fragFlores = document.createDocumentFragment();
         for (const item of listaFlores) {
-            fragFlores.appendChild(crearElementoFlorReceta(item.receta, item.pos));
+            const svgFlor = document.createElementNS(SVG_NS, "svg");
+            svgFlor.setAttribute("class", "lienzo-svg flor-receta-capa");
+            svgFlor.setAttribute("viewBox", "0 0 1000 1000");
+            svgFlor.style.zIndex = String(calcularZIndexCampo(item.pos.y / 10));
+            svgFlor.appendChild(crearElementoFlorReceta(item.receta, item.pos));
+            fragFlores.appendChild(svgFlor);
         }
         capaFloresReceta.replaceChildren(fragFlores);
+        actualizarEscalaPantallas();
     }
 }
 

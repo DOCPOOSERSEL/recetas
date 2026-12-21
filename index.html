@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Nuestro recetario</title>
 
-    <link rel="stylesheet" href="style.css?v=29" />
+    <link rel="stylesheet" href="style.css?v=34" />
 </head>
 
 <body>
@@ -186,11 +186,18 @@
                         <stop offset="100%" stop-color="#225729" />
                     </linearGradient>
 
-                    <!-- Pasto de primer plano -->
-                    <linearGradient id="grad-pasto-frente" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="#2d6b34" />
-                        <stop offset="100%" stop-color="#17401d" />
+                    <!-- Gradientes para el árbol de Navidad sobre la colina -->
+                    <linearGradient id="grad-pino-navidad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#32824f" />
+                        <stop offset="55%" stop-color="#1f5e37" />
+                        <stop offset="100%" stop-color="#133d23" />
                     </linearGradient>
+
+                    <radialGradient id="grad-brillo-estrella-arbol" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fff9db" stop-opacity="0.95" />
+                        <stop offset="45%" stop-color="#ffd966" stop-opacity="0.45" />
+                        <stop offset="100%" stop-color="#ffd966" stop-opacity="0" />
+                    </radialGradient>
                 </defs>
 
                 <!-- 1. Cielo de día (extendido de -1000 a 2000 para pantallas anchas como 1807x813) -->
@@ -242,35 +249,99 @@
                 </g>
 
                 <!-- 2. Colinas lejanas (delante del sol para que al ocultarse baje detrás de ellas) -->
-                <g id="capa-colinas" aria-hidden="true">
+                <g id="capa-colinas">
                     <!-- Cordillera más lejana (-1000 a 2000) -->
                     <path
                         d="M -1000,415 Q -820,348 -650,398 Q -480,345 -320,402 Q -170,350 -20,430 Q 150,340 340,395 T 710,375 T 1020,415 Q 1190,348 1360,400 Q 1530,348 1700,402 Q 1850,358 2000,415 L 2000,600 L -1000,600 Z"
-                        fill="url(#grad-colina-lejana)" />
+                        fill="url(#grad-colina-lejana)" aria-hidden="true" />
                     <g id="capa-flores-colina-lejana" aria-hidden="true"></g>
+
+                    <!-- Árbol de Navidad sobre la colina superior derecha (solo activo en fechas de Navidad) -->
+                    <g id="arbol-navidad-campo" class="evento-solo-navidad arbol-navidad"
+                        transform="translate(840, 362)" role="button" tabindex="0"
+                        aria-label="Bailar con música navideña" aria-pressed="false" hidden>
+                        <title>Activar o pausar baile navideño</title>
+                        <!-- Área táctil ampliada para el árbol -->
+                        <rect x="-52" y="-155" width="104" height="165" fill="transparent" />
+
+                        <!-- Sombra suave sobre la nieve de la colina -->
+                        <ellipse cx="0" cy="3" rx="34" ry="7" fill="#9bb8d4" opacity="0.45" />
+
+                        <!-- Tronco -->
+                        <rect x="-7" y="-18" width="14" height="21" rx="2.5" fill="#6b4423" />
+                        <rect x="-4" y="-17" width="3.5" height="19" rx="1.5" fill="#875830" opacity="0.7" />
+
+                        <!-- Capa 1 (base) -->
+                        <path d="M 0,-56 C -16,-40 -34,-26 -44,-14 Q -24,-8 0,-12 Q 24,-8 44,-14 C 34,-26 16,-40 0,-56 Z"
+                            fill="url(#grad-pino-navidad)" />
+                        <!-- Capa 2 (media baja) -->
+                        <path d="M 0,-86 C -14,-70 -28,-56 -36,-42 Q -18,-36 0,-40 Q 18,-36 36,-42 C 28,-56 14,-70 0,-86 Z"
+                            fill="url(#grad-pino-navidad)" />
+                        <!-- Capa 3 (media alta) -->
+                        <path d="M 0,-112 C -11,-98 -21,-85 -27,-72 Q -13,-67 0,-70 Q 13,-67 27,-72 C 21,-85 11,-98 0,-112 Z"
+                            fill="url(#grad-pino-navidad)" />
+                        <!-- Capa 4 (copa) -->
+                        <path d="M 0,-134 C -7,-121 -14,-110 -18,-98 Q -9,-94 0,-96 Q 9,-94 18,-98 C 14,-110 7,-121 0,-134 Z"
+                            fill="url(#grad-pino-navidad)" />
+
+                        <!-- Detalles suaves de nieve en las puntas de las ramas -->
+                        <path d="M -42,-15 Q -32,-12 -22,-15 M 22,-15 Q 32,-12 42,-15 M -34,-43 Q -24,-40 -16,-43 M 16,-43 Q 24,-40 34,-43 M -25,-73 Q -17,-70 -10,-73 M 10,-73 Q 17,-70 25,-73"
+                            fill="none" stroke="#f4f9ff" stroke-width="2.6" stroke-linecap="round" opacity="0.9" />
+
+                        <!-- Guirnaldas doradas -->
+                        <path d="M -29,-25 Q -2,-15 31,-26 M -23,-54 Q 0,-45 24,-55 M -15,-82 Q 0,-75 16,-83"
+                            fill="none" stroke="#ffd97d" stroke-width="1.8" stroke-linecap="round" opacity="0.88" />
+
+                        <!-- Esferas navideñas -->
+                        <circle cx="-22" cy="-22" r="3.8" fill="#e63946" />
+                        <circle cx="18" cy="-21" r="3.8" fill="#ffd166" />
+                        <circle cx="-3" cy="-28" r="3.6" fill="#ff8fab" />
+                        <circle cx="-15" cy="-50" r="3.4" fill="#8ecae6" />
+                        <circle cx="14" cy="-52" r="3.5" fill="#e63946" />
+                        <circle cx="1" cy="-58" r="3.2" fill="#ffd166" />
+                        <circle cx="-9" cy="-78" r="3" fill="#ffd166" />
+                        <circle cx="10" cy="-80" r="3" fill="#ff8fab" />
+                        <circle cx="0" cy="-104" r="2.8" fill="#e63946" />
+
+                        <!-- Lucecitas parpadeantes -->
+                        <circle class="arbol-luz" cx="-12" cy="-20" r="1.7" fill="#fff7cc" style="animation-delay: -0.3s" />
+                        <circle class="arbol-luz" cx="8" cy="-25" r="1.7" fill="#ffe082" style="animation-delay: -1.1s" />
+                        <circle class="arbol-luz" cx="28" cy="-20" r="1.6" fill="#fff7cc" style="animation-delay: -1.8s" />
+                        <circle class="arbol-luz" cx="-24" cy="-48" r="1.6" fill="#ffe082" style="animation-delay: -0.7s" />
+                        <circle class="arbol-luz" cx="-4" cy="-49" r="1.7" fill="#fff7cc" style="animation-delay: -2.2s" />
+                        <circle class="arbol-luz" cx="21" cy="-49" r="1.6" fill="#fff7cc" style="animation-delay: -1.4s" />
+                        <circle class="arbol-luz" cx="-14" cy="-76" r="1.5" fill="#ffe082" style="animation-delay: -0.9s" />
+                        <circle class="arbol-luz" cx="3" cy="-77" r="1.6" fill="#fff7cc" style="animation-delay: -2.6s" />
+                        <circle class="arbol-luz" cx="-6" cy="-101" r="1.5" fill="#fff7cc" style="animation-delay: -1.5s" />
+                        <circle class="arbol-luz" cx="7" cy="-102" r="1.5" fill="#ffe082" style="animation-delay: -0.4s" />
+
+                        <!-- Estrella dorada en la punta -->
+                        <circle cx="0" cy="-138" r="16" fill="url(#grad-brillo-estrella-arbol)" />
+                        <path d="M 0,-149 L 2.8,-141.5 L 10.6,-141 L 4.4,-136.2 L 6.6,-128.6 L 0,-133.1 L -6.6,-128.6 L -4.4,-136.2 L -10.6,-141 L -2.8,-141.5 Z"
+                            fill="#ffe58f" stroke="#fff9db" stroke-width="0.9" stroke-linejoin="round" />
+                    </g>
 
                     <!-- Colinas intermedias (-1000 a 2000) -->
                     <path
                         d="M -1000,445 Q -780,392 -560,440 Q -360,395 -180,442 Q -100,410 -20,455 Q 210,390 460,445 T 880,410 Q 960,420 1020,440 Q 1220,392 1420,440 Q 1620,395 1820,442 Q 1910,418 2000,445 L 2000,650 L -1000,650 Z"
-                        fill="url(#grad-colina-media)" />
+                        fill="url(#grad-colina-media)" aria-hidden="true" />
                     <g id="capa-flores-colina-media" aria-hidden="true"></g>
 
                     <!-- Loma principal de la pradera (~60% inferior del lienzo, -1000 a 2000) -->
                     <path
                         d="M -1000,468 Q -510,435 -20,475 Q 260,435 530,470 T 1020,460 Q 1510,435 2000,470 L 2000,1020 L -1000,1020 Z"
-                        fill="url(#grad-pradera)" />
+                        fill="url(#grad-pradera)" aria-hidden="true" />
                 </g>
 
                 <!-- 3. Pasto de fondo -->
                 <g id="capa-pasto-fondo" aria-hidden="true"></g>
 
-                <!-- 4. Flores decorativas y flores-receta -->
+                <!-- 4. Flores decorativas -->
                 <g id="capa-flores-fondo" aria-hidden="true"></g>
-                <g id="capa-flores-receta"></g>
-
-                <!-- 5. Pasto de frente -->
-                <g id="capa-pasto-frente" aria-hidden="true"></g>
             </svg>
+
+            <!-- Flores-receta en capas ordenadas por altura (Y) junto con los personajes -->
+            <div id="capa-flores-receta"></div>
 
             <!-- Personajes animados en el campo (J y S) -->
             <div id="personaje-campo" class="personaje-campo caminando" aria-label="Personaje J en el campo">
@@ -288,6 +359,18 @@
                         draggable="false" />
                 </div>
             </div>
+
+            <!-- 5. Pasto de frente (siempre en primer plano por delante de las bases del campo) -->
+            <svg id="svg-campo-frente" class="lienzo-svg capa-campo-frente" viewBox="0 0 1000 1000"
+                preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                    <linearGradient id="grad-pasto-frente" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#2d6b34" />
+                        <stop offset="100%" stop-color="#17401d" />
+                    </linearGradient>
+                </defs>
+                <g id="capa-pasto-frente" aria-hidden="true"></g>
+            </svg>
         </section>
 
         <!-- ================================================================
@@ -363,7 +446,7 @@
         </div>
     </main>
 
-    <script src="app.js?v=27"></script>
+    <script src="app.js?v=34"></script>
 </body>
 
 </html>
